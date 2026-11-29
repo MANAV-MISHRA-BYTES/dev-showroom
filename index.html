@@ -118,6 +118,17 @@
             </ul>
         </div>
         
+        <!-- Live Recently Pushed Repositories Spotlight -->
+        <div class="repo-spotlight-card">
+            <div class="spotlight-header">
+                <h3>Recently Pushed <span class="highlight">Repositories</span></h3>
+                <a href="https://github.com/MANAV-MISHRA-BYTES?tab=repositories" target="_blank" rel="noopener" class="spotlight-all-link">View All Repos →</a>
+            </div>
+            <div id="repoSpotlightGrid" class="spotlight-grid">
+                <p class="activity-loading">Syncing latest repositories...</p>
+            </div>
+        </div>
+
         <!-- Live Language Distribution Bar -->
         <div class="lang-breakdown-card">
             <div class="lang-header">
@@ -503,6 +514,33 @@
             <div id="noteReaderContent" class="note-reader-body"></div>
         </div>
     </div>
+    
+    <!-- Interactive System Architecture & Latency Simulator -->
+    <section id="architecture" class="showroom-section">
+        <div class="section-header">
+            <span class="sub-badge">Distributed Systems & Telemetry</span>
+            <h2>System <span class="highlight">Architecture</span></h2>
+            <p>Select a production blueprint and simulate live request propagation across nodes.</p>
+        </div>
+
+        <div class="arch-simulator-card">
+            <div class="arch-toolbar">
+                <div class="arch-tabs" role="tablist">
+                    <button class="arch-tab active" data-blueprint="vyaapardrishti">VyaaparDrishti Async</button>
+                    <button class="arch-tab" data-blueprint="nexus">Nexus AI Gateway</button>
+                    <button class="arch-tab" data-blueprint="showroom">Edge PWA Pipeline</button>
+                </div>
+                <button id="simulateFlowBtn" class="btn-primary">▶ Simulate Request</button>
+            </div>
+
+            <div id="archDiagramFlow" class="arch-flow-canvas"></div>
+
+            <div class="arch-telemetry-footer">
+                <span id="archBlueprintDesc" class="arch-desc">Client → Flask API → Redis Broker → Celery Worker → MongoDB</span>
+                <span id="archLatencyBadge" class="arch-latency">Est. Pipeline Latency: <strong>42 ms</strong></span>
+            </div>
+        </div>
+    </section>
 
     <!-- Contact & Direct Connect Section -->
     <section id="contact" class="showroom-section">

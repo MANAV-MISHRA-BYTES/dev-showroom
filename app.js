@@ -988,3 +988,114 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     });
 });
+
+// ==========================================
+// SYSTEM ARCHITECTURE & LATENCY SIMULATOR
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('archDiagramFlow');
+  const descEl = document.getElementById('archBlueprintDesc');
+  const latencyEl = document.getElementById('archLatencyBadge');
+  const simBtn = document.getElementById('simulateFlowBtn');
+  const tabs = document.querySelectorAll('.arch-tab');
+
+  if (!canvas || !simBtn) return;
+
+  const blueprints = {
+    vyaapardrishti: {
+      summary: 'Non-blocking ledger analytics via Redis message broker & Celery worker pool',
+      latency: '42 ms (API Ack) / 310 ms (Async Job)',
+      nodes: [
+        { name: 'Vue Client', tech: 'HTTPS / JSON' },
+        { name: 'Flask Gateway', tech: 'Gunicorn REST' },
+        { name: 'Redis Queue', tech: 'In-Memory Broker' },
+        { name: 'Celery Worker', tech: 'Pandas / ML' },
+        { name: 'MongoDB', tech: 'PyMongo Store' }
+      ]
+    },
+    nexus: {
+      summary: 'Low-latency prompt orchestration with deterministic JSON schema validation',
+      latency: '185 ms (End-to-End Inference)',
+      nodes: [
+        { name: 'Event UI', tech: 'Vue 3 + Tailwind' },
+        { name: 'API Router', tech: 'Flask Blueprint' },
+        { name: 'Gemini Engine', tech: 'Structured Output' },
+        { name: 'Geo & Translate', tech: 'Cloud APIs' }
+      ]
+    },
+    showroom: {
+      summary: 'Zero-framework edge delivery with cache-first Service Worker & live REST hydration',
+      latency: '14 ms (Cached Shell) / 95 ms (GitHub API)',
+      nodes: [
+        { name: 'Browser Client', tech: 'Vanilla ES6+' },
+        { name: 'Service Worker', tech: 'Cache Storage' },
+        { name: 'GitHub Pages', tech: 'CDN Edge' },
+        { name: 'GitHub REST', tech: 'Live Telemetry' }
+      ]
+    }
+  };
+
+  let currentKey = 'vyaapardrishti';
+  let isSimulating = false;
+
+  function renderBlueprint(key) {
+    const bp = blueprints[key];
+    if (!bp) return;
+    currentKey = key;
+
+    if (descEl) descEl.innerText = bp.summary;
+    if (latencyEl) latencyEl.innerHTML = `Pipeline Telemetry: <strong>${bp.latency}</strong>`;
+
+    canvas.innerHTML = bp.nodes.map((node, i) => {
+      const arrow = i < bp.nodes.length - 1 ? `<span class="arch-arrow" data-hop="${i}">━━▶</span>` : '';
+      return `
+        <div class="arch-node" data-hop="${i}">
+          <span class="arch-node-title">${escapeHtml(node.name)}</span>
+          <span class="arch-node-tech">${escapeHtml(node.tech)}</span>
+        </div>
+        ${arrow}
+      `;
+    }).join('');
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      if (isSimulating) return;
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderBlueprint(tab.getAttribute('data-blueprint'));
+    });
+  });
+
+  simBtn.addEventListener('click', () => {
+    if (isSimulating) return;
+    isSimulating = true;
+    simBtn.disabled = true;
+    simBtn.innerText = '⏳ Propagating...';
+
+    const nodes = canvas.querySelectorAll('.arch-node');
+    const arrows = canvas.querySelectorAll('.arch-arrow');
+    let step = 0;
+
+    const timer = setInterval(() => {
+      nodes.forEach(n => n.classList.remove('active-hop'));
+      arrows.forEach(a => a.classList.remove('active-hop'));
+
+      if (step < nodes.length) {
+        nodes[step].classList.add('active-hop');
+        if (arrows[step]) arrows[step].classList.add('active-hop');
+        step++;
+      } else {
+        clearInterval(timer);
+        isSimulating = false;
+        simBtn.disabled = false;
+        simBtn.innerText = '▶ Simulate Request';
+        if (typeof showToast === 'function') {
+          showToast('Request trace completed across all nodes!');
+        }
+      }
+    }, 320);
+  });
+
+  renderBlueprint(currentKey);
+});
