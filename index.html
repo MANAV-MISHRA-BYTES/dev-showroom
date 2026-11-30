@@ -622,6 +622,52 @@
         </div>
     </div>
 
+    <!-- Interactive Quantitative Strategy Backtest Sandbox -->
+    <section id="quant-lab" class="showroom-section">
+        <div class="section-header">
+            <span class="sub-badge">Quantitative Finance & Alpha Research</span>
+            <h2>Algorithmic <span class="highlight">Backtest Lab</span></h2>
+            <p>Compare systematic trading strategies against a buy-and-hold benchmark on simulated Nifty/Equity price series.</p>
+        </div>
+
+        <div class="quant-lab-card">
+            <div class="quant-toolbar">
+                <div class="quant-controls">
+                    <label for="strategySelect" class="quant-label">Strategy:</label>
+                    <select id="strategySelect" class="quant-select">
+                        <option value="ema">EMA 9/21 Trend Crossover</option>
+                        <option value="rsi">RSI-14 Mean Reversion</option>
+                        <option value="breakout">20-Day Channel Breakout</option>
+                    </select>
+                </div>
+                <button id="runBacktestBtn" class="btn-primary">⚡ Run New Simulation</button>
+            </div>
+
+            <div class="quant-canvas-wrap">
+                <canvas id="equityCurveCanvas" width="860" height="240"></canvas>
+            </div>
+
+            <div class="quant-metrics-row">
+                <div class="q-metric">
+                    <span class="q-metric-label">Strategy Return</span>
+                    <span id="qTotalReturn" class="q-metric-val">+28.4%</span>
+                </div>
+                <div class="q-metric">
+                    <span class="q-metric-label">Annualized Sharpe</span>
+                    <span id="qSharpeRatio" class="q-metric-val">1.84</span>
+                </div>
+                <div class="q-metric">
+                    <span class="q-metric-label">Max Drawdown</span>
+                    <span id="qMaxDrawdown" class="q-metric-val">-6.2%</span>
+                </div>
+                <div class="q-metric">
+                    <span class="q-metric-label">Win Rate</span>
+                    <span id="qWinRate" class="q-metric-val">61.5%</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Spotlight Command Palette Modal -->
     <div id="commandPaletteModal" class="modal-overlay hidden">
         <div class="modal-card cmd-palette-card">

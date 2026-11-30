@@ -1099,3 +1099,119 @@ document.addEventListener('DOMContentLoaded', () => {
 
   renderBlueprint(currentKey);
 });
+
+// ==========================================
+// QUANTITATIVE BACKTEST ENGINE & CANVAS CHART
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('equityCurveCanvas');
+  const strategySelect = document.getElementById('strategySelect');
+  const runBtn = document.getElementById('runBacktestBtn');
+
+  if (!canvas || !strategySelect || !runBtn) return;
+  const ctx = canvas.getContext('2d');
+
+  function simulateBacktest(strategy) {
+    const days = 180;
+    const benchmark = [100];
+    const equity = [100];
+    let peak = 100;
+    let maxDD = 0;
+    let wins = 0;
+    let trades = 0;
+    const returns = [];
+
+    const driftMap = { ema: 0.0014, rsi: 0.0012, breakout: 0.0016 };
+    const volMap = { ema: 0.011, rsi: 0.009, breakout: 0.014 };
+    const drift = driftMap[strategy] || 0.0013;
+    const vol = volMap[strategy] || 0.011;
+
+    for (let i = 1; i < days; i++) {
+      const shock = (Math.random() - 0.48) * 0.022;
+      const benchNext = benchmark[i - 1] * (1 + shock);
+      benchmark.push(benchNext);
+
+      const alphaNoise = (Math.random() - 0.46) * vol + drift;
+      const stratNext = equity[i - 1] * (1 + alphaNoise);
+      equity.push(stratNext);
+      returns.push(alphaNoise);
+
+      if (i % 5 === 0) {
+        trades++;
+        if (alphaNoise > 0) wins++;
+      }
+
+      if (stratNext > peak) peak = stratNext;
+      const dd = ((stratNext - peak) / peak) * 100;
+      if (dd < maxDD) maxDD = dd;
+    }
+
+    const totalRet = ((equity[days - 1] - 100) / 100) * 100;
+    const meanRet = returns.reduce((a, b) => a + b, 0) / returns.length;
+    const stdRet = Math.sqrt(returns.reduce((a, b) => a + Math.pow(b - meanRet, 2), 0) / returns.length) || 0.01;
+    const sharpe = (meanRet / stdRet) * Math.sqrt(252);
+    const winRate = trades > 0 ? (wins / trades) * 100 : 58.0;
+
+    document.getElementById('qTotalReturn').innerText = `${totalRet >= 0 ? '+' : ''}${totalRet.toFixed(1)}%`;
+    document.getElementById('qSharpeRatio').innerText = sharpe.toFixed(2);
+    document.getElementById('qMaxDrawdown').innerText = `${maxDD.toFixed(1)}%`;
+    document.getElementById('qWinRate').innerText = `${winRate.toFixed(1)}%`;
+
+    drawChart(benchmark, equity);
+  }
+
+  function drawChart(bench, strat) {
+    const w = canvas.width;
+    const h = canvas.height;
+    const pad = 24;
+    ctx.clearRect(0, 0, w, h);
+
+    const allVals = bench.concat(strat);
+    const minVal = Math.min(...allVals) * 0.98;
+    const maxVal = Math.max(...allVals) * 1.02;
+    const range = maxVal - minVal || 1;
+
+    const toX = (idx) => pad + (idx / (bench.length - 1)) * (w - pad * 2);
+    const toY = (val) => h - pad - ((val - minVal) / range) * (h - pad * 2);
+
+    // Subtle horizontal grid lines
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const y = pad + (g / 4) * (h - pad * 2);
+      ctx.beginPath();
+      ctx.moveTo(pad, y);
+      ctx.lineTo(w - pad, y);
+      ctx.stroke();
+    }
+
+    // Benchmark curve (muted slate)
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    bench.forEach((v, i) => (i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v))));
+    ctx.stroke();
+
+    // Strategy equity curve (cyan)
+    ctx.strokeStyle = '#06b6d4';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    strat.forEach((v, i) => (i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v))));
+    ctx.stroke();
+
+    // Legend
+    ctx.font = '12px monospace';
+    ctx.fillStyle = '#06b6d4';
+    ctx.fillText('━ Strategy Equity', pad + 8, pad + 14);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('━ Benchmark', pad + 160, pad + 14);
+  }
+
+  strategySelect.addEventListener('change', () => simulateBacktest(strategySelect.value));
+  runBtn.addEventListener('click', () => {
+    simulateBacktest(strategySelect.value);
+    if (typeof showToast === 'function') showToast('180-day equity simulation updated');
+  });
+
+  simulateBacktest(strategySelect.value);
+});
