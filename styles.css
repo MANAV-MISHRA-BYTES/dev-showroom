@@ -1768,3 +1768,99 @@ nav a.active-nav::after {
 .arch-latency strong {
   color: var(--accent-cyan);
 }
+
+/* ==========================================
+   25. QUANTITATIVE STRATEGY BACKTEST LAB
+   ========================================== */
+.quant-lab-card {
+  max-width: 960px;
+  margin: 0 auto;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+}
+
+.quant-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.quant-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.quant-label {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.quant-select {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-family: monospace;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.quant-select:focus {
+  border-color: var(--accent-cyan);
+}
+
+.quant-canvas-wrap {
+  width: 100%;
+  margin: 1.25rem 0;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  overflow: hidden;
+}
+
+#equityCurveCanvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.quant-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.q-metric {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 1rem;
+  text-align: center;
+}
+
+.q-metric-label {
+  display: block;
+  font-size: 0.75rem;
+  font-family: monospace;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.q-metric-val {
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-family: monospace;
+  color: var(--accent-cyan);
+}
