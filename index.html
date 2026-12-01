@@ -3,11 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Manav Mishra's Interactive Developer Showroom - Full-Stack & Data Science Portfolio">
-    <meta name="author" content="Manav Mishra">
-    <meta property="og:title" content="Dev Showroom | Portfolio & Vault">
-    <meta property="og:description" content="Showcasing projects, credentials, and real-time engineering milestones.">
-    <meta property="og:type" content="website">
     <title>Dev Showroom | Portfolio & Vault</title>
 
     <meta name="description" content="Manav Mishra — Full-Stack Developer & Data Science Engineer (IIT Madras). Explore interactive projects, live GitHub analytics, system architecture logs, and CLI tools.">
@@ -71,6 +66,7 @@
 </head>
 <body>
     <div id="scrollProgressBar" class="scroll-progress-bar"></div>
+    <a href="#hero" class="skip-to-content">Skip to main content</a>
     <!-- Navigation -->
     <nav class="navbar">
         <div class="logo">&lt;DevShowroom /&gt;</div>
@@ -90,8 +86,10 @@
         </ul>
     </nav>
 
+
+
     <!-- Hero Section -->
-    <header id="hero" class="hero">
+    <header id="hero" tabindex="-1" class="hero">
         <div class="hero-content">
             <span class="badge">Full-Stack & Data Science</span>
             <h1>Interactive Developer <span class="highlight">Showroom</span></h1>
@@ -362,7 +360,7 @@
         </div>
     </div>
 
-    </section><!-- Projects Showcase Section -->
+    <!-- Projects Showcase Section -->
     <section id="projects" class="showroom-section">
         <div class="section-header">
             <span class="sub-badge">Featured Work</span>
@@ -542,86 +540,6 @@
         </div>
     </section>
 
-    <!-- Contact & Direct Connect Section -->
-    <section id="contact" class="showroom-section">
-        <button id="printResumeBtn" class="btn-secondary" title="Save / Print Portfolio as PDF">📄 Export PDF / Print</button>
-        <button id="sharePortfolioBtn" class="btn-secondary" title="Copy Portfolio Link">🔗 Share Link</button>
-        <button id="installPwaBtn" class="btn-secondary hidden" title="Install Showroom as Desktop/Mobile App">📲 Install App</button>
-        <div class="section-header">
-            <span class="sub-badge">Get In Touch</span>
-            <h2>Let's <span class="highlight">Connect</span></h2>
-            <p>Have an opportunity, project idea, or want to collaborate? Drop a message below.</p>
-        </div>
-        <div class="contact-wrapper">
-            <div class="contact-card">
-                <div class="quick-copy-box">
-                    <span id="emailText">manav.mishra.dev@example.com</span>
-                    <button id="copyEmailBtn" class="btn-secondary" title="Copy Email">Copy Email</button>
-                </div>
-
-                <form id="contactForm" class="contact-form">
-                    <div class="form-group">
-                        <label for="senderName">Name</label>
-                        <input type="text" id="senderName" placeholder="Your Name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="senderEmail">Email</label>
-                        <input type="email" id="senderEmail" placeholder="you@domain.com" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="senderMessage">Message</label>
-                        <textarea id="senderMessage" rows="4" placeholder="Write your message here..." required></textarea>
-                    </div>
-                    <button type="submit" class="btn-primary">Send Message</button>
-                </form>
-            </div>
-        </div>
-    </section>
-
-    <!-- Toast Notification -->
-    <div id="toastNotification" class="toast">Action completed!</div>
-
-    <!-- Keyboard Shortcuts Cheat-Sheet Modal -->
-    <div id="shortcutsModal" class="modal-overlay hidden">
-        <div class="modal-card shortcuts-card">
-            <div class="modal-header">
-                <h3>Keyboard <span class="highlight">Shortcuts</span></h3>
-                <button id="closeShortcutsBtn" class="close-btn">&times;</button>
-            </div>
-            <ul class="shortcuts-list">
-                <li><span>Focus Project Search</span> <kbd>/</kbd></li>
-                <li><span>Focus CLI Terminal</span> <kbd>`</kbd></li>
-                <li><span>Toggle Color Theme</span> <kbd>Alt + T</kbd></li>
-                <li><span>Open / Close Shortcuts</span> <kbd>?</kbd></li>
-                <li><span>Close Active Modal</span> <kbd>Esc</kbd></li>
-            </ul>
-        </div>
-    </div>
-
-    <!-- Project Architecture & Case Study Modal -->
-    <div id="projectModal" class="modal-overlay hidden">
-        <div class="modal-card project-modal-card">
-            <div class="modal-header">
-                <h3 id="modalProjectTitle">Project <span class="highlight">Architecture</span></h3>
-                <button id="closeProjectModalBtn" class="close-btn">&times;</button>
-            </div>
-            <div class="project-modal-body">
-                <span id="modalProjectBadge" class="sub-badge">Full-Stack System</span>
-                <p id="modalProjectSummary" class="modal-summary">Detailed breakdown of system architecture and execution.</p>
-                
-                <div class="modal-arch-box">
-                    <h4>System Architecture & Stack</h4>
-                    <ul id="modalArchList" class="arch-list"></ul>
-                </div>
-
-                <div class="modal-actions">
-                    <a id="modalRepoLink" href="#" target="_blank" class="btn-primary">View Source Code</a>
-                    <a id="modalLiveLink" href="#" target="_blank" class="btn-secondary">Live Demo</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Interactive Quantitative Strategy Backtest Sandbox -->
     <section id="quant-lab" class="showroom-section">
         <div class="section-header">
@@ -667,6 +585,85 @@
             </div>
         </div>
     </section>
+
+    <!-- Contact & Direct Connect Section -->
+    <section id="contact" class="showroom-section">
+        <button id="printResumeBtn" class="btn-secondary" title="Save / Print Portfolio as PDF">📄 Export PDF / Print</button>
+        <button id="sharePortfolioBtn" class="btn-secondary" title="Copy Portfolio Link">🔗 Share Link</button>
+        <button id="installPwaBtn" class="btn-secondary hidden" title="Install Showroom as Desktop/Mobile App">📲 Install App</button>
+        <div class="section-header">
+            <span class="sub-badge">Get In Touch</span>
+            <h2>Let's <span class="highlight">Connect</span></h2>
+            <p>Have an opportunity, project idea, or want to collaborate? Drop a message below.</p>
+        </div>
+        <div class="contact-wrapper">
+            <div class="contact-card">
+                <div class="quick-copy-box">
+                    <span id="emailText">manav.mishra.dev@example.com</span>
+                    <button id="copyEmailBtn" class="btn-secondary" title="Copy Email">Copy Email</button>
+                </div>
+
+                <form id="contactForm" class="contact-form">
+                    <div class="form-group">
+                        <label for="senderName">Name</label>
+                        <input type="text" id="senderName" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senderEmail">Email</label>
+                        <input type="email" id="senderEmail" placeholder="you@domain.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senderMessage">Message</label>
+                        <textarea id="senderMessage" rows="4" placeholder="Write your message here..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="toast" aria-live="polite">Action completed!</div>
+    <!-- Keyboard Shortcuts Cheat-Sheet Modal -->
+    <div id="shortcutsModal" class="modal-overlay hidden">
+        <div class="modal-card shortcuts-card">
+            <div class="modal-header">
+                <h3>Keyboard <span class="highlight">Shortcuts</span></h3>
+                <button id="closeShortcutsBtn" class="close-btn">&times;</button>
+            </div>
+            <ul class="shortcuts-list">
+                <li><span>Focus Project Search</span> <kbd>/</kbd></li>
+                <li><span>Focus CLI Terminal</span> <kbd>`</kbd></li>
+                <li><span>Toggle Color Theme</span> <kbd>Alt + T</kbd></li>
+                <li><span>Open / Close Shortcuts</span> <kbd>?</kbd></li>
+                <li><span>Close Active Modal</span> <kbd>Esc</kbd></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Project Architecture & Case Study Modal -->
+    <div id="projectModal" class="modal-overlay hidden">
+        <div class="modal-card project-modal-card">
+            <div class="modal-header">
+                <h3 id="modalProjectTitle">Project <span class="highlight">Architecture</span></h3>
+                <button id="closeProjectModalBtn" class="close-btn">&times;</button>
+            </div>
+            <div class="project-modal-body">
+                <span id="modalProjectBadge" class="sub-badge">Full-Stack System</span>
+                <p id="modalProjectSummary" class="modal-summary">Detailed breakdown of system architecture and execution.</p>
+                
+                <div class="modal-arch-box">
+                    <h4>System Architecture & Stack</h4>
+                    <ul id="modalArchList" class="arch-list"></ul>
+                </div>
+
+                <div class="modal-actions">
+                    <a id="modalRepoLink" href="#" target="_blank" class="btn-primary">View Source Code</a>
+                    <a id="modalLiveLink" href="#" target="_blank" class="btn-secondary">Live Demo</a>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Spotlight Command Palette Modal -->
     <div id="commandPaletteModal" class="modal-overlay hidden">
