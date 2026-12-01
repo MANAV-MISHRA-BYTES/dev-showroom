@@ -1215,3 +1215,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
   simulateBacktest(strategySelect.value);
 });
+
+// ==========================================
+// ACCESSIBILITY MODAL FOCUS TRAP & RESTORE
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  let lastFocusedTrigger = null;
+
+  document.addEventListener('click', (e) => {
+    const opener = e.target.closest('[data-project], .note-card[data-note], #cmdPaletteBtn');
+    if (opener) {
+      lastFocusedTrigger = opener;
+    }
+  }, true);
+
+  // Trap Tab navigation inside any open .modal-overlay
+  document.addEventListener('keydown', (e) => {
+    const openModal = document.querySelector('.modal-overlay:not(.hidden)');
+
+    if (e.key === 'Escape' && !openModal && lastFocusedTrigger) {
+      lastFocusedTrigger.focus();
+      lastFocusedTrigger = null;
+      return;
+    }
+
+    if (e.key !== 'Tab' || !openModal) return;
+
+    const focusables = Array.from(
+      openModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    );
+    if (focusables.length === 0) return;
+
+    const firstEl = focusables[0];
+    const lastEl = focusables[focusables.length - 1];
+
+    if (e.shiftKey && document.activeElement === firstEl) {
+      e.preventDefault();
+      lastEl.focus();
+    } else if (!e.shiftKey && document.activeElement === lastEl) {
+      e.preventDefault();
+      firstEl.focus();
+    }
+  });
+
+  // Restore focus when close buttons are clicked
+  document.querySelectorAll('.close-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (lastFocusedTrigger) {
+        setTimeout(() => lastFocusedTrigger.focus(), 10);
+      }
+    });
+  });
+});
