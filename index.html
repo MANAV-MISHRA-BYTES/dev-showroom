@@ -175,6 +175,36 @@
         </div>
     </section>
 
+    <!-- Live Core Web Vitals & Browser Performance Telemetry -->
+        <div class="cwv-telemetry-card">
+            <div class="cwv-header">
+                <h3>Core Web Vitals <span class="highlight">Runtime HUD</span></h3>
+                <span id="cwvCacheStatus" class="cwv-badge">Measuring...</span>
+            </div>
+            <div class="cwv-grid">
+                <div class="cwv-item">
+                    <span class="cwv-label">LCP (Paint)</span>
+                    <span id="cwvLcp" class="cwv-val">-- ms</span>
+                    <span class="cwv-target">Target ≤ 2.5s</span>
+                </div>
+                <div class="cwv-item">
+                    <span class="cwv-label">INP / Input</span>
+                    <span id="cwvInp" class="cwv-val">-- ms</span>
+                    <span class="cwv-target">Target ≤ 200ms</span>
+                </div>
+                <div class="cwv-item">
+                    <span class="cwv-label">CLS (Stability)</span>
+                    <span id="cwvCls" class="cwv-val">0.000</span>
+                    <span class="cwv-target">Target ≤ 0.10</span>
+                </div>
+                <div class="cwv-item">
+                    <span class="cwv-label">TTFB (Edge)</span>
+                    <span id="cwvTtfb" class="cwv-val">-- ms</span>
+                    <span class="cwv-target">GitHub CDN</span>
+                </div>
+            </div>
+        </div>
+
     <!-- Certificates Showroom Section -->
     <section id="certificates" class="showroom-section">
         <div class="section-header">
