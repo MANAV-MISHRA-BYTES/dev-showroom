@@ -1267,3 +1267,77 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 });
+
+// ==========================================
+// CORE WEB VITALS & NAVIGATION TIMING HUD
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const lcpEl = document.getElementById('cwvLcp');
+  const inpEl = document.getElementById('cwvInp');
+  const clsEl = document.getElementById('cwvCls');
+  const ttfbEl = document.getElementById('cwvTtfb');
+  const statusEl = document.getElementById('cwvCacheStatus');
+
+  if (!lcpEl || !ttfbEl) return;
+
+  // 1. Navigation Timing (TTFB & Delivery Mode)
+  const navEntries = performance.getEntriesByType('navigation');
+  if (navEntries && navEntries.length > 0) {
+    const nav = navEntries[0];
+    const ttfb = Math.max(1, Math.round(nav.responseStart - nav.requestStart));
+    ttfbEl.innerText = `${ttfb} ms`;
+
+    if (statusEl) {
+      const fromCache = nav.transferSize === 0;
+      statusEl.innerText = fromCache ? '⚡ SW Cache Hit (0 KB)' : `✔ ${nav.nextHopProtocol || 'HTTP/2'} Live`;
+    }
+  }
+
+  // 2. Largest Contentful Paint (LCP)
+  if ('PerformanceObserver' in window) {
+    try {
+      const lcpObserver = new PerformanceObserver((list) => {
+        const entries = list.getEntries();
+        const lastEntry = entries[entries.length - 1];
+        if (lastEntry) {
+          lcpEl.innerText = `${Math.round(lastEntry.startTime)} ms`;
+        }
+      });
+      lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true });
+    } catch (_) {}
+
+    // 3. Cumulative Layout Shift (CLS)
+    try {
+      let clsScore = 0;
+      const clsObserver = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) {
+            clsScore += entry.value;
+            clsEl.innerText = clsScore.toFixed(3);
+          }
+        }
+      });
+      clsObserver.observe({ type: 'layout-shift', buffered: true });
+    } catch (_) {}
+
+    // 4. Interaction Latency (First Input / Event Timing)
+    try {
+      let worstInteraction = 0;
+      const eventObserver = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.duration > worstInteraction) {
+            worstInteraction = entry.duration;
+            inpEl.innerText = `${Math.round(worstInteraction)} ms`;
+          }
+        }
+      });
+      eventObserver.observe({ type: 'event', durationThreshold: 16, buffered: true });
+    } catch (_) {}
+  }
+
+  setTimeout(() => {
+    if (inpEl && inpEl.innerText === '-- ms') {
+      inpEl.innerText = '< 16 ms';
+    }
+  }, 1500);
+});
