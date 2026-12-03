@@ -1341,3 +1341,181 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }, 1500);
 });
+
+// ==========================================
+// IN-BROWSER RELATIONAL SQL QUERY SANDBOX
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const inputEl = document.getElementById('sqlQueryInput');
+  const runBtn = document.getElementById('runSqlBtn');
+  const statusEl = document.getElementById('sqlStatusMsg');
+  const timeEl = document.getElementById('sqlExecTime');
+  const resultWrap = document.getElementById('sqlResultWrap');
+  const presetBtns = document.querySelectorAll('.sql-preset-btn');
+
+  if (!inputEl || !runBtn || !resultWrap) return;
+
+  const tables = {
+    projects: [
+      { id: 1, name: 'VyaaparDrishti AI', category: 'Full-Stack AI', stack: 'Flask + Vue 3 + Celery', latency_ms: 42 },
+      { id: 2, name: 'Hospital Management V2', category: 'Backend Systems', stack: 'Flask + Redis + JWT', latency_ms: 35 },
+      { id: 3, name: 'CogniFact AI', category: 'Machine Learning', stack: 'Python + HuggingFace', latency_ms: 120 },
+      { id: 4, name: 'Nexus Itinerary Engine', category: 'AI Orchestration', stack: 'Gemini API + Vue 3', latency_ms: 185 },
+      { id: 5, name: 'Dev Showroom PWA', category: 'Frontend Edge', stack: 'Vanilla ES6 + SW', latency_ms: 14 }
+    ],
+    benchmarks: [
+      { exam: 'IIT JAM Mathematical Statistics', score_or_rank: 'AIR 610', year: 2026 },
+      { exam: 'Gridlock Hackathon 2.0', score_or_rank: '91.14 Score', year: 2026 },
+      { exam: 'CUET PG (SCQP09)', score_or_rank: '131 Marks', year: 2026 },
+      { exam: 'Flipkart GRiD 8.0 (DS Track)', score_or_rank: 'Round 2 Shortlist', year: 2026 }
+    ],
+    stack: [
+      { tool: 'Python', domain: 'Data Science & Backend', proficiency: 92 },
+      { tool: 'JavaScript (ES6+)', domain: 'Frontend & Edge PWA', proficiency: 88 },
+      { tool: 'SQL & PostgreSQL', domain: 'Relational Modeling', proficiency: 85 },
+      { tool: 'Redis & Celery', domain: 'Distributed Queues', proficiency: 82 }
+    ]
+  };
+
+  function executeSql(rawSql) {
+    const t0 = performance.now();
+    const cleaned = rawSql.trim().replace(/;+$/, '');
+
+    try {
+      const match = cleaned.match(/^SELECT\s+(.+?)\s+FROM\s+(\w+)(?:\s+WHERE\s+(.+?))?(?:\s+GROUP\s+BY\s+(\w+))?(?:\s+ORDER\s+BY\s+(\w+)(?:\s+(ASC|DESC))?)?(?:\s+LIMIT\s+(\d+))?$/i);
+      if (!match) {
+        throw new Error('Supported syntax: SELECT cols FROM table [WHERE col op val] [GROUP BY col] [ORDER BY col ASC|DESC] [LIMIT n]');
+      }
+
+      const [, selectClause, tableNameRaw, whereClause, groupCol, orderCol, orderDir, limitRaw] = match;
+      const tableName = tableNameRaw.toLowerCase();
+      if (!tables[tableName]) {
+        throw new Error(`Unknown table "${tableNameRaw}". Available: projects, benchmarks, stack`);
+      }
+
+      let rows = tables[tableName].map(r => ({ ...r }));
+
+      // WHERE filter
+      if (whereClause) {
+        const wMatch = whereClause.match(/^(\w+)\s*(=|!=|>|<|>=|<=|LIKE)\s*(.+)$/i);
+        if (!wMatch) throw new Error(`Invalid WHERE clause: ${whereClause}`);
+        const [, wCol, op, rawVal] = wMatch;
+        const valStr = rawVal.trim().replace(/^['"]|['"]$/g, '');
+        const valNum = Number(valStr);
+
+        rows = rows.filter(row => {
+          const cell = row[wCol];
+          if (cell === undefined) return false;
+          if (op.toUpperCase() === 'LIKE') {
+            const pattern = valStr.replace(/%/g, '').toLowerCase();
+            return String(cell).toLowerCase().includes(pattern);
+          }
+          const cmpVal = !isNaN(valNum) && typeof cell === 'number' ? valNum : valStr;
+          if (op === '=') return cell == cmpVal;
+          if (op === '!=') return cell != cmpVal;
+          if (op === '>') return cell > cmpVal;
+          if (op === '<') return cell < cmpVal;
+          if (op === '>=') return cell >= cmpVal;
+          if (op === '<=') return cell <= cmpVal;
+          return true;
+        });
+      }
+
+      // GROUP BY aggregation
+      if (groupCol) {
+        const groups = {};
+        rows.forEach(r => {
+          const key = r[groupCol] ?? 'NULL';
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(r);
+        });
+
+        const cols = selectClause.split(',').map(c => c.trim());
+        rows = Object.entries(groups).map(([key, grpRows]) => {
+          const out = {};
+          cols.forEach(colExpr => {
+            const aliasMatch = colExpr.match(/^(.+?)\s+AS\s+(\w+)$/i);
+            const expr = aliasMatch ? aliasMatch[1].trim() : colExpr;
+            const alias = aliasMatch ? aliasMatch[2] : expr;
+
+            if (expr === groupCol) {
+              out[alias] = key;
+            } else if (/^COUNT\(\*\)$/i.test(expr)) {
+              out[alias] = grpRows.length;
+            } else if (/^AVG\((\w+)\)$/i.test(expr)) {
+              const target = expr.match(/^AVG\((\w+)\)$/i)[1];
+              const avg = grpRows.reduce((s, x) => s + (Number(x[target]) || 0), 0) / grpRows.length;
+              out[alias] = Number(avg.toFixed(1));
+            } else if (/^MAX\((\w+)\)$/i.test(expr)) {
+              const target = expr.match(/^MAX\((\w+)\)$/i)[1];
+              out[alias] = Math.max(...grpRows.map(x => Number(x[target]) || 0));
+            }
+          });
+          return out;
+        });
+      } else if (selectClause.trim() !== '*') {
+        const cols = selectClause.split(',').map(c => c.trim());
+        rows = rows.map(r => {
+          const projected = {};
+          cols.forEach(colExpr => {
+            const aliasMatch = colExpr.match(/^(\w+)\s+AS\s+(\w+)$/i);
+            const src = aliasMatch ? aliasMatch[1] : colExpr;
+            const dest = aliasMatch ? aliasMatch[2] : colExpr;
+            projected[dest] = r[src] !== undefined ? r[src] : 'NULL';
+          });
+          return projected;
+        });
+      }
+
+      // ORDER BY
+      if (orderCol) {
+        const dir = (orderDir || 'ASC').toUpperCase() === 'DESC' ? -1 : 1;
+        rows.sort((a, b) => (a[orderCol] > b[orderCol] ? dir : a[orderCol] < b[orderCol] ? -dir : 0));
+      }
+
+      // LIMIT
+      if (limitRaw) {
+        rows = rows.slice(0, parseInt(limitRaw, 10));
+      }
+
+      renderTable(rows);
+      const elapsed = (performance.now() - t0).toFixed(2);
+      if (statusEl) statusEl.innerText = `✔ Returned ${rows.length} row(s) from "${tableName}".`;
+      if (timeEl) timeEl.innerText = `${elapsed} ms`;
+    } catch (err) {
+      resultWrap.innerHTML = `<p style="padding:0.9rem;color:#f87171;font-family:monospace;font-size:0.83rem;">SQL Error: ${escapeHtml(err.message)}</p>`;
+      if (statusEl) statusEl.innerText = '✖ Query execution failed.';
+    }
+  }
+
+  function renderTable(rows) {
+    if (!rows || rows.length === 0) {
+      resultWrap.innerHTML = '<p style="padding:0.9rem;color:var(--text-muted);font-family:monospace;font-size:0.83rem;">0 rows returned.</p>';
+      return;
+    }
+    const headers = Object.keys(rows[0]);
+    const thead = `<thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>`;
+    const tbody = `<tbody>${rows.map(row => `<tr>${headers.map(h => `<td>${escapeHtml(String(row[h]))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    resultWrap.innerHTML = `<table class="sql-table">${thead}${tbody}</table>`;
+  }
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const q = btn.getAttribute('data-query');
+      inputEl.value = q;
+      executeSql(q);
+    });
+  });
+
+  runBtn.addEventListener('click', () => executeSql(inputEl.value));
+  inputEl.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      executeSql(inputEl.value);
+    }
+  });
+
+  executeSql(inputEl.value);
+});

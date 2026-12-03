@@ -616,6 +616,37 @@
         </div>
     </section>
 
+    <!-- Interactive In-Browser SQL & Data Query Sandbox -->
+    <section id="sql-sandbox" class="showroom-section">
+        <div class="section-header">
+            <span class="sub-badge">Data Engineering & Relational Querying</span>
+            <h2>Interactive <span class="highlight">SQL Sandbox</span></h2>
+            <p>Query structured datasets (<code>projects</code>, <code>benchmarks</code>, <code>stack</code>) directly in your browser.</p>
+        </div>
+
+        <div class="sql-sandbox-card">
+            <div class="sql-toolbar">
+                <div class="sql-presets">
+                    <button class="sql-preset-btn active" data-query="SELECT name, category, latency_ms FROM projects ORDER BY latency_ms ASC;">All Projects</button>
+                    <button class="sql-preset-btn" data-query="SELECT category, COUNT(*) AS total, AVG(latency_ms) AS avg_ms FROM projects GROUP BY category;">Group By Category</button>
+                    <button class="sql-preset-btn" data-query="SELECT exam, score_or_rank, year FROM benchmarks WHERE year >= 2026;">2026 Benchmarks</button>
+                </div>
+                <button id="runSqlBtn" class="btn-primary">▶ Run Query (Ctrl+Enter)</button>
+            </div>
+
+            <div class="sql-editor-wrap">
+                <textarea id="sqlQueryInput" class="sql-textarea" rows="3" spellcheck="false" aria-label="SQL Query Editor">SELECT name, category, latency_ms FROM projects ORDER BY latency_ms ASC;</textarea>
+            </div>
+
+            <div class="sql-status-bar">
+                <span id="sqlStatusMsg">Ready — 3 relational tables loaded in memory.</span>
+                <span id="sqlExecTime" class="sql-exec-time">0.4 ms</span>
+            </div>
+
+            <div id="sqlResultWrap" class="sql-result-wrap"></div>
+        </div>
+    </section>
+
     <!-- Contact & Direct Connect Section -->
     <section id="contact" class="showroom-section">
         <button id="printResumeBtn" class="btn-secondary" title="Save / Print Portfolio as PDF">📄 Export PDF / Print</button>
