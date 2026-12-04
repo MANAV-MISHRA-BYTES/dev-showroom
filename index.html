@@ -647,6 +647,45 @@
         </div>
     </section>
 
+    <!-- Interactive REST API Playground & Schema Validator -->
+    <section id="api-playground" class="showroom-section">
+        <div class="section-header">
+            <span class="sub-badge">Day 30 Milestone • API Engineering</span>
+            <h2>REST API <span class="highlight">Playground</span></h2>
+            <p>Send simulated requests to production microservice endpoints and inspect headers, latency, and JSON payloads.</p>
+        </div>
+
+        <div class="api-playground-card">
+            <div class="api-request-bar">
+                <span id="apiMethodBadge" class="api-method post">POST</span>
+                <select id="apiEndpointSelect" class="api-endpoint-select" aria-label="Select API Endpoint">
+                    <option value="vyaapar-forecast">POST /api/v1/vyaapardrishti/forecast-cashflow</option>
+                    <option value="nexus-itinerary">POST /api/v1/nexus/generate-itinerary</option>
+                    <option value="hms-triage">GET  /api/v1/hms/queue-telemetry?dept=cardiology</option>
+                </select>
+                <button id="sendApiReqBtn" class="btn-primary">⚡ Send Request</button>
+            </div>
+
+            <div class="api-split-grid">
+                <div class="api-pane">
+                    <div class="api-pane-header">
+                        <span>Request JSON Payload</span>
+                        <button id="formatPayloadBtn" class="api-mini-btn" type="button">Prettify JSON</button>
+                    </div>
+                    <textarea id="apiRequestPayload" class="api-code-box" rows="9" spellcheck="false" aria-label="Request JSON Body"></textarea>
+                </div>
+
+                <div class="api-pane">
+                    <div class="api-pane-header">
+                        <span>Response Body</span>
+                        <span id="apiStatusPill" class="api-status-ok">200 OK • 38 ms</span>
+                    </div>
+                    <pre id="apiResponseOutput" class="api-response-pre">{ "status": "ready" }</pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Contact & Direct Connect Section -->
     <section id="contact" class="showroom-section">
         <button id="printResumeBtn" class="btn-secondary" title="Save / Print Portfolio as PDF">📄 Export PDF / Print</button>
