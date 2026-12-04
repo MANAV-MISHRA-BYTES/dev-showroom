@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'dev-showroom-v28';
+const CACHE_VERSION = 'dev-showroom-v30';
 const APP_SHELL = [
   './',
   './index.html',
