@@ -1519,3 +1519,123 @@ document.addEventListener('DOMContentLoaded', () => {
 
   executeSql(inputEl.value);
 });
+
+// ==========================================
+// INTERACTIVE REST API PLAYGROUND & VALIDATOR
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const endpointSelect = document.getElementById('apiEndpointSelect');
+  const methodBadge = document.getElementById('apiMethodBadge');
+  const payloadBox = document.getElementById('apiRequestPayload');
+  const responseBox = document.getElementById('apiResponseOutput');
+  const statusPill = document.getElementById('apiStatusPill');
+  const sendBtn = document.getElementById('sendApiReqBtn');
+  const formatBtn = document.getElementById('formatPayloadBtn');
+
+  if (!endpointSelect || !payloadBox || !responseBox || !sendBtn) return;
+
+  const endpoints = {
+    'vyaapar-forecast': {
+      method: 'POST',
+      latency: 42,
+      defaultPayload: {
+        merchant_id: 'IND-846004-91',
+        horizon_days: 30,
+        include_gst_outflow: true
+      },
+      handler: (body) => ({
+        status: 'queued',
+        job_id: 'celery_vyaapar_9f82a',
+        broker: 'redis://internal:6379/0',
+        projected_net_inflow_inr: Math.round((body.horizon_days || 30) * 4850.5),
+        confidence_interval: [0.91, 0.96]
+      })
+    },
+    'nexus-itinerary': {
+      method: 'POST',
+      latency: 184,
+      defaultPayload: {
+        city: 'Bengaluru',
+        interests: ['AI Meetups', 'Hackathons'],
+        target_lang: 'hi'
+      },
+      handler: (body) => ({
+        model: 'gemini-structured-v2',
+        city: body.city || 'Bengaluru',
+        translated_summary: 'स्थानिक तकनीकी कार्यक्रमों की समय-सारणी तैयार है।',
+        stops: [
+          { time: '10:00 IST', venue: 'Indiranagar Tech Hub', category: (body.interests && body.interests[0]) || 'AI' },
+          { time: '15:30 IST', venue: 'Koramangala Builder Space', category: 'Networking' }
+        ]
+      })
+    },
+    'hms-triage': {
+      method: 'GET',
+      latency: 29,
+      defaultPayload: {
+        note: 'GET request — query parameters passed via URL (?dept=cardiology)'
+      },
+      handler: () => ({
+        department: 'Cardiology',
+        cache_hit: true,
+        active_doctors: 6,
+        avg_wait_minutes: 14,
+        rbac_role: 'admin_telemetry'
+      })
+    }
+  };
+
+  function loadEndpoint(key) {
+    const ep = endpoints[key];
+    if (!ep) return;
+    methodBadge.innerText = ep.method;
+    methodBadge.className = `api-method ${ep.method.toLowerCase()}`;
+    payloadBox.value = JSON.stringify(ep.defaultPayload, null, 2);
+    executeApiRequest();
+  }
+
+  function executeApiRequest() {
+    const ep = endpoints[endpointSelect.value];
+    if (!ep) return;
+
+    let parsedBody = {};
+    if (ep.method === 'POST') {
+      try {
+        parsedBody = JSON.parse(payloadBox.value);
+      } catch (err) {
+        statusPill.className = 'api-status-err';
+        statusPill.innerText = '400 Bad Request • Invalid JSON';
+        responseBox.innerText = JSON.stringify(
+          { error: 'Malformed JSON body', detail: err.message },
+          null,
+          2
+        );
+        return;
+      }
+    }
+
+    const jitter = Math.floor(Math.random() * 9) - 4;
+    const finalMs = Math.max(12, ep.latency + jitter);
+    statusPill.className = 'api-status-ok';
+    statusPill.innerText = `200 OK • ${finalMs} ms`;
+    responseBox.innerText = JSON.stringify(ep.handler(parsedBody), null, 2);
+  }
+
+  endpointSelect.addEventListener('change', () => loadEndpoint(endpointSelect.value));
+  sendBtn.addEventListener('click', () => {
+    executeApiRequest();
+    if (typeof showToast === 'function') showToast('API response received (200 OK)');
+  });
+
+  if (formatBtn) {
+    formatBtn.addEventListener('click', () => {
+      try {
+        payloadBox.value = JSON.stringify(JSON.parse(payloadBox.value), null, 2);
+      } catch (_) {
+        if (typeof showToast === 'function') showToast('Fix JSON syntax before prettifying');
+      }
+    });
+  }
+
+  loadEndpoint(endpointSelect.value);
+});
