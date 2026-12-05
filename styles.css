@@ -2215,3 +2215,63 @@ nav a.active-nav::after {
   color: #f87171;
   font-weight: 700;
 }
+
+/* ==========================================
+   30. INTERACTIVE ALGORITHM VISUALIZER
+   ========================================== */
+.algo-card {
+  max-width: 960px;
+  margin: 1.5rem auto 0 auto;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+}
+
+.algo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.algo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.algo-canvas-wrap {
+  margin: 1.1rem 0;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+}
+
+#algoCanvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.algo-telemetry-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-color);
+  font-family: monospace;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.algo-telemetry-bar strong {
+  color: var(--accent-cyan);
+}
