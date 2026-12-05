@@ -1639,3 +1639,207 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadEndpoint(endpointSelect.value);
 });
+
+// ==========================================
+// INTERACTIVE ALGORITHM & SORTING VISUALIZER
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('algoCanvas');
+  const algoSelect = document.getElementById('algoSelect');
+  const shuffleBtn = document.getElementById('shuffleArrayBtn');
+  const startBtn = document.getElementById('startSortBtn');
+  const compEl = document.getElementById('algoCompCount');
+  const swapEl = document.getElementById('algoSwapCount');
+  const complexityEl = document.getElementById('algoComplexityBadge');
+
+  if (!canvas || !algoSelect || !shuffleBtn || !startBtn) return;
+  const ctx = canvas.getContext('2d');
+
+  const complexityMeta = {
+    quick: 'Time: <strong>O(n log n)</strong> | Space: <strong>O(log n)</strong>',
+    merge: 'Time: <strong>O(n log n)</strong> | Space: <strong>O(n)</strong>',
+    heap: 'Time: <strong>O(n log n)</strong> | Space: <strong>O(1)</strong>',
+    bubble: 'Time: <strong>O(n²)</strong> | Space: <strong>O(1)</strong>'
+  };
+
+  let baseArray = [];
+  let isSorting = false;
+  const BAR_COUNT = 48;
+
+  function generateArray() {
+    baseArray = Array.from({ length: BAR_COUNT }, () => Math.floor(Math.random() * 88) + 12);
+    if (compEl) compEl.innerText = '0';
+    if (swapEl) swapEl.innerText = '0';
+    drawBars(baseArray, [], -1);
+  }
+
+  function drawBars(arr, activeIndices = [], sortedCutoff = -1) {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const gap = 3;
+    const barW = (w - gap * (arr.length + 1)) / arr.length;
+
+    arr.forEach((val, idx) => {
+      const barH = (val / 100) * (h - 24);
+      const x = gap + idx * (barW + gap);
+      const y = h - barH - 8;
+
+      if (activeIndices.includes(idx)) {
+        ctx.fillStyle = '#f43f5e';
+      } else if (sortedCutoff !== -1 && idx >= sortedCutoff) {
+        ctx.fillStyle = '#4ade80';
+      } else {
+        ctx.fillStyle = '#06b6d4';
+      }
+
+      ctx.fillRect(x, y, barW, barH);
+    });
+  }
+
+  function recordSteps(type, input) {
+    const arr = [...input];
+    const steps = [];
+    let comps = 0;
+    let writes = 0;
+
+    if (type === 'bubble') {
+      for (let i = 0; i < arr.length; i++) {
+        for (let j = 0; j < arr.length - i - 1; j++) {
+          comps++;
+          steps.push({ snapshot: [...arr], active: [j, j + 1], comps, writes });
+          if (arr[j] > arr[j + 1]) {
+            [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+            writes++;
+            steps.push({ snapshot: [...arr], active: [j, j + 1], comps, writes });
+          }
+        }
+      }
+    } else if (type === 'quick') {
+      function quickSort(lo, hi) {
+        if (lo >= hi) return;
+        const pivot = arr[hi];
+        let i = lo;
+        for (let j = lo; j < hi; j++) {
+          comps++;
+          steps.push({ snapshot: [...arr], active: [j, hi], comps, writes });
+          if (arr[j] < pivot) {
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+            writes++;
+            steps.push({ snapshot: [...arr], active: [i, j], comps, writes });
+            i++;
+          }
+        }
+        [arr[i], arr[hi]] = [arr[hi], arr[i]];
+        writes++;
+        steps.push({ snapshot: [...arr], active: [i, hi], comps, writes });
+        quickSort(lo, i - 1);
+        quickSort(i + 1, hi);
+      }
+      quickSort(0, arr.length - 1);
+    } else if (type === 'heap') {
+      function heapify(n, i) {
+        let largest = i;
+        const l = 2 * i + 1;
+        const r = 2 * i + 2;
+        if (l < n) {
+          comps++;
+          if (arr[l] > arr[largest]) largest = l;
+        }
+        if (r < n) {
+          comps++;
+          if (arr[r] > arr[largest]) largest = r;
+        }
+        if (largest !== i) {
+          [arr[i], arr[largest]] = [arr[largest], arr[i]];
+          writes++;
+          steps.push({ snapshot: [...arr], active: [i, largest], comps, writes });
+          heapify(n, largest);
+        }
+      }
+      for (let i = Math.floor(arr.length / 2) - 1; i >= 0; i--) heapify(arr.length, i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        [arr[0], arr[i]] = [arr[i], arr[0]];
+        writes++;
+        steps.push({ snapshot: [...arr], active: [0, i], comps, writes });
+        heapify(i, 0);
+      }
+    } else if (type === 'merge') {
+      function mergeSort(lo, hi) {
+        if (lo >= hi) return;
+        const mid = Math.floor((lo + hi) / 2);
+        mergeSort(lo, mid);
+        mergeSort(mid + 1, hi);
+        const left = arr.slice(lo, mid + 1);
+        const right = arr.slice(mid + 1, hi + 1);
+        let i = 0, j = 0, k = lo;
+        while (i < left.length && j < right.length) {
+          comps++;
+          if (left[i] <= right[j]) {
+            arr[k] = left[i++];
+          } else {
+            arr[k] = right[j++];
+          }
+          writes++;
+          steps.push({ snapshot: [...arr], active: [k], comps, writes });
+          k++;
+        }
+        while (i < left.length) {
+          arr[k] = left[i++];
+          writes++;
+          steps.push({ snapshot: [...arr], active: [k], comps, writes });
+          k++;
+        }
+        while (j < right.length) {
+          arr[k] = right[j++];
+          writes++;
+          steps.push({ snapshot: [...arr], active: [k], comps, writes });
+          k++;
+        }
+      }
+      mergeSort(0, arr.length - 1);
+    }
+
+    steps.push({ snapshot: [...arr], active: [], comps, writes, done: true });
+    return steps;
+  }
+
+  algoSelect.addEventListener('change', () => {
+    if (complexityEl) complexityEl.innerHTML = complexityMeta[algoSelect.value] || '';
+    if (!isSorting) generateArray();
+  });
+
+  shuffleBtn.addEventListener('click', () => {
+    if (!isSorting) generateArray();
+  });
+
+  startBtn.addEventListener('click', () => {
+    if (isSorting) return;
+    isSorting = true;
+    startBtn.disabled = true;
+    shuffleBtn.disabled = true;
+
+    const steps = recordSteps(algoSelect.value, baseArray);
+    let frame = 0;
+
+    function animate() {
+      if (frame >= steps.length) {
+        isSorting = false;
+        startBtn.disabled = false;
+        shuffleBtn.disabled = false;
+        return;
+      }
+      const step = steps[frame];
+      drawBars(step.snapshot, step.active, step.done ? 0 : -1);
+      if (compEl) compEl.innerText = step.comps;
+      if (swapEl) swapEl.innerText = step.writes;
+      frame++;
+      setTimeout(() => requestAnimationFrame(animate), 18);
+    }
+
+    requestAnimationFrame(animate);
+  });
+
+  generateArray();
+});
