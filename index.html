@@ -343,6 +343,40 @@
         </div>
     </section>
 
+
+    <!-- Interactive Algorithm & Sorting Visualizer -->
+    <section id="algo-visualizer" class="showroom-section">
+        <div class="section-header">
+            <span class="sub-badge">DSA Execution Engine</span>
+            <h2>Algorithm <span class="highlight">Visualizer</span></h2>
+            <p>Watch classic sorting algorithms execute step-by-step with live comparison and swap telemetry.</p>
+        </div>
+
+        <div class="algo-card">
+            <div class="algo-toolbar">
+                <div class="algo-controls">
+                    <select id="algoSelect" class="quant-select" aria-label="Select Sorting Algorithm">
+                        <option value="quick">Quick Sort — O(n log n)</option>
+                        <option value="merge">Merge Sort — O(n log n)</option>
+                        <option value="heap">Heap Sort — O(n log n)</option>
+                        <option value="bubble">Bubble Sort — O(n²)</option>
+                    </select>
+                    <button id="shuffleArrayBtn" class="btn-secondary" type="button">🔀 New Array</button>
+                </div>
+                <button id="startSortBtn" class="btn-primary" type="button">▶ Visualize Sort</button>
+            </div>
+
+            <div class="algo-canvas-wrap">
+                <canvas id="algoCanvas" width="860" height="220"></canvas>
+            </div>
+
+            <div class="algo-telemetry-bar">
+                <span id="algoComplexityBadge">Time: <strong>O(n log n)</strong> | Space: <strong>O(log n)</strong></span>
+                <span>Comparisons: <strong id="algoCompCount">0</strong> | Array Writes: <strong id="algoSwapCount">0</strong></span>
+            </div>
+        </div>
+    </section>
+
     <!-- Experience & Roadmap Section -->
     <section id="experience" class="showroom-section">
         <div class="section-header">
