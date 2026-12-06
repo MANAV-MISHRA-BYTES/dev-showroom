@@ -380,6 +380,38 @@
         </div>
     </section>
 
+    <!-- Interactive Neural Network & Decision Boundary Lab -->
+    <section id="ml-playground" class="showroom-section">
+        <div class="section-header">
+            <span class="sub-badge">Machine Learning & Optimization</span>
+            <h2>Neural <span class="highlight">Boundary Lab</span></h2>
+            <p>Train a 2-layer MLP neural network via backpropagation in real time and inspect its 2D decision boundary.</p>
+        </div>
+
+        <div class="ml-lab-card">
+            <div class="ml-toolbar">
+                <div class="ml-controls">
+                    <select id="mlDatasetSelect" class="quant-select" aria-label="Select Classification Dataset">
+                        <option value="xor">XOR Non-Linear Clusters</option>
+                        <option value="circle">Concentric Ring Separation</option>
+                        <option value="diagonal">Linearly Separable Plane</option>
+                    </select>
+                    <button id="resetMlBtn" class="btn-secondary" type="button">↻ Re-Seed Weights</button>
+                </div>
+                <button id="trainMlBtn" class="btn-primary" type="button">⚡ Train 400 Epochs</button>
+            </div>
+
+            <div class="ml-canvas-wrap">
+                <canvas id="mlBoundaryCanvas" width="860" height="250"></canvas>
+            </div>
+
+            <div class="ml-telemetry-bar">
+                <span>Architecture: <strong>2 → 6 (tanh) → 1 (σ)</strong></span>
+                <span>Epoch: <strong id="mlEpochCount">0</strong> | Loss (BCE): <strong id="mlLossVal">0.693</strong> | Accuracy: <strong id="mlAccVal">50.0%</strong></span>
+            </div>
+        </div>
+    </section>
+
     <!-- Experience & Roadmap Section -->
     <section id="experience" class="showroom-section">
         <div class="section-header">
