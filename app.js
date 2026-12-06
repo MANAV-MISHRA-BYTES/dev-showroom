@@ -1843,3 +1843,156 @@ document.addEventListener('DOMContentLoaded', () => {
 
   generateArray();
 });
+
+// ==========================================
+// INTERACTIVE 2-LAYER NEURAL NETWORK LAB
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('mlBoundaryCanvas');
+  const datasetSelect = document.getElementById('mlDatasetSelect');
+  const resetBtn = document.getElementById('resetMlBtn');
+  const trainBtn = document.getElementById('trainMlBtn');
+  const epochEl = document.getElementById('mlEpochCount');
+  const lossEl = document.getElementById('mlLossVal');
+  const accEl = document.getElementById('mlAccVal');
+
+  if (!canvas || !datasetSelect || !resetBtn || !trainBtn) return;
+  const ctx = canvas.getContext('2d');
+
+  const HIDDEN = 6;
+  let W1, b1, W2, b2, points = [], epochs = 0, isTraining = false;
+
+  const sigmoid = (z) => 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, z))));
+
+  function initNetwork() {
+    W1 = Array.from({ length: HIDDEN }, () => [(Math.random() - 0.5) * 2.4, (Math.random() - 0.5) * 2.4]);
+    b1 = Array.from({ length: HIDDEN }, () => (Math.random() - 0.5) * 0.5);
+    W2 = Array.from({ length: HIDDEN }, () => (Math.random() - 0.5) * 2.4);
+    b2 = 0;
+    epochs = 0;
+  }
+
+  function buildDataset(type) {
+    const pts = [];
+    for (let i = 0; i < 80; i++) {
+      const x = Math.random() * 2 - 1;
+      const y = Math.random() * 2 - 1;
+      let label = 0;
+      if (type === 'xor') {
+        label = (x > 0) !== (y > 0) ? 1 : 0;
+      } else if (type === 'circle') {
+        label = Math.hypot(x, y) < 0.58 ? 1 : 0;
+      } else {
+        label = x + y > 0.1 ? 1 : 0;
+      }
+      pts.push({ x, y, label });
+    }
+    return pts;
+  }
+
+  function forward(x, y) {
+    const h = new Array(HIDDEN);
+    let z2 = b2;
+    for (let j = 0; j < HIDDEN; j++) {
+      h[j] = Math.tanh(W1[j][0] * x + W1[j][1] * y + b1[j]);
+      z2 += W2[j] * h[j];
+    }
+    return { h, out: sigmoid(z2) };
+  }
+
+  function trainStep(lr = 0.12) {
+    let totalLoss = 0;
+    let correct = 0;
+
+    for (const p of points) {
+      const { h, out } = forward(p.x, p.y);
+      const eps = 1e-6;
+      totalLoss += -(p.label * Math.log(out + eps) + (1 - p.label) * Math.log(1 - out + eps));
+      if ((out >= 0.5 ? 1 : 0) === p.label) correct++;
+
+      const dz2 = out - p.label;
+      for (let j = 0; j < HIDDEN; j++) {
+        const dz1 = dz2 * W2[j] * (1 - h[j] * h[j]);
+        W2[j] -= lr * dz2 * h[j];
+        W1[j][0] -= lr * dz1 * p.x;
+        W1[j][1] -= lr * dz1 * p.y;
+        b1[j] -= lr * dz1;
+      }
+      b2 -= lr * dz2;
+    }
+
+    epochs++;
+    if (epochEl) epochEl.innerText = epochs;
+    if (lossEl) lossEl.innerText = (totalLoss / points.length).toFixed(3);
+    if (accEl) accEl.innerText = `${((correct / points.length) * 100).toFixed(1)}%`;
+  }
+
+  function renderBoundary() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const cols = 44;
+    const rows = 16;
+    const cellW = w / cols;
+    const cellH = h / rows;
+
+    ctx.clearRect(0, 0, w, h);
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const nx = ((c + 0.5) / cols) * 2 - 1;
+        const ny = ((r + 0.5) / rows) * 2 - 1;
+        const prob = forward(nx, ny).out;
+        ctx.fillStyle = prob >= 0.5
+          ? `rgba(6, 182, 212, ${(0.12 + (prob - 0.5) * 0.45).toFixed(2)})`
+          : `rgba(244, 63, 94, ${(0.12 + (0.5 - prob) * 0.45).toFixed(2)})`;
+        ctx.fillRect(c * cellW, r * cellH, cellW + 0.5, cellH + 0.5);
+      }
+    }
+
+    for (const p of points) {
+      const px = ((p.x + 1) / 2) * w;
+      const py = ((p.y + 1) / 2) * h;
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = p.label === 1 ? '#06b6d4' : '#f43f5e';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+    }
+  }
+
+  function resetAll() {
+    points = buildDataset(datasetSelect.value);
+    initNetwork();
+    trainStep(0.01);
+    renderBoundary();
+  }
+
+  datasetSelect.addEventListener('change', () => { if (!isTraining) resetAll(); });
+  resetBtn.addEventListener('click', () => { if (!isTraining) resetAll(); });
+
+  trainBtn.addEventListener('click', () => {
+    if (isTraining) return;
+    isTraining = true;
+    trainBtn.disabled = true;
+    let remaining = 400;
+
+    function batch() {
+      const stepCount = Math.min(20, remaining);
+      for (let i = 0; i < stepCount; i++) trainStep(0.14);
+      renderBoundary();
+      remaining -= stepCount;
+      if (remaining > 0) {
+        requestAnimationFrame(batch);
+      } else {
+        isTraining = false;
+        trainBtn.disabled = false;
+      }
+    }
+
+    requestAnimationFrame(batch);
+  });
+
+  resetAll();
+});
