@@ -1996,3 +1996,93 @@ document.addEventListener('DOMContentLoaded', () => {
 
   resetAll();
 });
+
+// ==========================================
+// LIVE BROWSER TELEMETRY & CORE WEB VITALS
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const lcpEl = document.getElementById('vitalLcp');
+  const lcpStatusEl = document.getElementById('vitalLcpStatus');
+  const inpEl = document.getElementById('vitalInp');
+  const inpStatusEl = document.getElementById('vitalInpStatus');
+  const clsEl = document.getElementById('vitalCls');
+  const clsStatusEl = document.getElementById('vitalClsStatus');
+  const ttfbEl = document.getElementById('vitalTtfb');
+  const resCountEl = document.getElementById('vitalResCount');
+  const refreshBtn = document.getElementById('refreshVitalsBtn');
+
+  if (!lcpEl || !inpEl || !clsEl || !ttfbEl) return;
+
+  let lcpValue = null;
+  let worstInp = 0;
+  let clsScore = 0;
+
+  function updateUI() {
+    if (lcpValue !== null) {
+      lcpEl.innerText = `${Math.round(lcpValue)} ms`;
+      lcpStatusEl.innerText = lcpValue <= 2500 ? 'Good (≤ 2500 ms)' : 'Needs Tuning';
+      lcpStatusEl.className = `vital-tag ${lcpValue <= 2500 ? 'good' : 'warn'}`;
+    }
+
+    inpEl.innerText = worstInp > 0 ? `${Math.round(worstInp)} ms` : '< 16 ms';
+    inpStatusEl.innerText = worstInp <= 200 ? 'Good (≤ 200 ms)' : 'Slow Interaction';
+    inpStatusEl.className = `vital-tag ${worstInp <= 200 ? 'good' : 'warn'}`;
+
+    clsEl.innerText = clsScore.toFixed(3);
+    clsStatusEl.innerText = clsScore <= 0.1 ? 'Stable (≤ 0.100)' : 'Shift Detected';
+    clsStatusEl.className = `vital-tag ${clsScore <= 0.1 ? 'good' : 'warn'}`;
+
+    const navEntries = performance.getEntriesByType('navigation');
+    if (navEntries && navEntries.length > 0) {
+      const nav = navEntries[0];
+      const ttfb = Math.max(1, Math.round(nav.responseStart - nav.requestStart));
+      const domReady = Math.max(ttfb, Math.round(nav.domContentLoadedEventEnd));
+      ttfbEl.innerText = `${ttfb} / ${domReady} ms`;
+    }
+
+    const resources = performance.getEntriesByType('resource');
+    if (resCountEl) {
+      resCountEl.innerText = `${resources.length} assets • SW active`;
+    }
+  }
+
+  if ('PerformanceObserver' in window) {
+    try {
+      new PerformanceObserver((list) => {
+        const entries = list.getEntries();
+        const last = entries[entries.length - 1];
+        if (last) {
+          lcpValue = last.startTime;
+          updateUI();
+        }
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+    } catch (_) {}
+
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.duration > worstInp) worstInp = entry.duration;
+        }
+        updateUI();
+      }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
+    } catch (_) {}
+
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) clsScore += entry.value;
+        }
+        updateUI();
+      }).observe({ type: 'layout-shift', buffered: true });
+    } catch (_) {}
+  }
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      updateUI();
+      if (typeof showToast === 'function') showToast('Runtime Web Vitals sampled');
+    });
+  }
+
+  setTimeout(updateUI, 300);
+});
