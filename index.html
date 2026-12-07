@@ -408,6 +408,45 @@
         </div>
     </section>
 
+    <!-- Real-Time Browser Telemetry & Core Web Vitals Monitor -->
+    <section id="perf-telemetry" class="showroom-section">
+        <div class="section-header">
+            <span class="sub-badge">Runtime Observability • PerformanceObserver API</span>
+            <h2>Live <span class="highlight">Web Vitals</span></h2>
+            <p>Real-time Core Web Vitals and Navigation Timing metrics captured directly from your browser session.</p>
+        </div>
+
+        <div class="vitals-card">
+            <div class="vitals-toolbar">
+                <span class="vitals-live-badge"><span class="pulse-dot"></span> PerformanceObserver Active</span>
+                <button id="refreshVitalsBtn" class="btn-secondary" type="button">↻ Sample Runtime Metrics</button>
+            </div>
+
+            <div class="vitals-grid">
+                <div class="vital-metric-box">
+                    <span class="vital-label">LCP (Largest Paint)</span>
+                    <strong id="vitalLcp" class="vital-value">-- ms</strong>
+                    <span id="vitalLcpStatus" class="vital-tag good">Target ≤ 2500 ms</span>
+                </div>
+                <div class="vital-metric-box">
+                    <span class="vital-label">INP (Interaction Latency)</span>
+                    <strong id="vitalInp" class="vital-value">-- ms</strong>
+                    <span id="vitalInpStatus" class="vital-tag good">Target ≤ 200 ms</span>
+                </div>
+                <div class="vital-metric-box">
+                    <span class="vital-label">CLS (Layout Shift)</span>
+                    <strong id="vitalCls" class="vital-value">0.000</strong>
+                    <span id="vitalClsStatus" class="vital-tag good">Target ≤ 0.100</span>
+                </div>
+                <div class="vital-metric-box">
+                    <span class="vital-label">TTFB / DOM Load</span>
+                    <strong id="vitalTtfb" class="vital-value">-- ms</strong>
+                    <span id="vitalResCount" class="vital-tag">0 cached assets</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Experience & Roadmap Section -->
     <section id="experience" class="showroom-section">
         <div class="section-header">
