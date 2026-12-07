@@ -2388,3 +2388,85 @@ nav a.active-nav::after {
   cursor: not-allowed;
   transform: none;
 }
+
+/* ==========================================
+   32. LIVE WEB VITALS & TELEMETRY MONITOR
+   ========================================== */
+.vitals-card {
+  max-width: 960px;
+  margin: 1.5rem auto 0 auto;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+}
+
+.vitals-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.vitals-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: monospace;
+  font-size: 0.82rem;
+  color: #4ade80;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+.vitals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 1rem;
+  margin-top: 1.15rem;
+}
+
+.vital-metric-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+}
+
+.vital-label {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.vital-value {
+  font-family: monospace;
+  font-size: 1.45rem;
+  color: var(--accent-cyan);
+}
+
+.vital-tag {
+  font-family: monospace;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.vital-tag.good {
+  color: #4ade80;
+}
+
+.vital-tag.warn {
+  color: #fbbf24;
+}
