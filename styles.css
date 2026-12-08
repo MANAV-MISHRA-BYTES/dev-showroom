@@ -2470,3 +2470,90 @@ nav a.active-nav::after {
 .vital-tag.warn {
   color: #fbbf24;
 }
+
+/* ==========================================
+   33. WEB CRYPTO LAB & WCAG 2.2 FOCUS POLISH
+   ========================================== */
+.showroom-section {
+  scroll-margin-top: 84px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-cyan, #06b6d4);
+  outline-offset: 3px;
+}
+
+.crypto-card {
+  max-width: 960px;
+  margin: 1.5rem auto 0 auto;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+}
+
+.crypto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.1rem;
+}
+
+.crypto-pane {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.crypto-pane-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border-color);
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.crypto-secret-label {
+  padding: 0.6rem 0.85rem 0.25rem;
+  border-top: 1px solid var(--border-color);
+  font-family: monospace;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.crypto-secret-input {
+  margin: 0 0.85rem 0.85rem;
+  padding: 0.48rem 0.7rem;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--accent-cyan);
+  font-family: monospace;
+  font-size: 0.82rem;
+}
+
+.crypto-output-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem;
+}
+
+.crypto-hash-box {
+  display: block;
+  padding: 0.5rem 0.65rem;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-main);
+  font-family: monospace;
+  font-size: 0.75rem;
+  word-break: break-all;
+  line-height: 1.4;
+}

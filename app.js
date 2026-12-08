@@ -2086,3 +2086,68 @@ document.addEventListener('DOMContentLoaded', () => {
 
   setTimeout(updateUI, 300);
 });
+
+// ==========================================
+// WEB CRYPTO API (SHA-256 / HMAC / JWT LAB)
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const payloadEl = document.getElementById('cryptoPayloadInput');
+  const secretEl = document.getElementById('cryptoSecretInput');
+  const signBtn = document.getElementById('signPayloadBtn');
+  const shaOut = document.getElementById('sha256Output');
+  const hmacOut = document.getElementById('hmacOutput');
+  const jwtOut = document.getElementById('jwtOutput');
+  const badgeEl = document.getElementById('cryptoVerifyBadge');
+
+  if (!payloadEl || !secretEl || !shaOut || !hmacOut || !jwtOut || !window.crypto?.subtle) return;
+
+  const enc = new TextEncoder();
+  const toHex = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const toBase64Url = (bytes) =>
+    btoa(String.fromCharCode(...new Uint8Array(bytes)))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+
+  async function computeCrypto() {
+    const rawText = payloadEl.value || '';
+    const secretText = secretEl.value || 'default-secret';
+
+    const digestBuf = await crypto.subtle.digest('SHA-256', enc.encode(rawText));
+    shaOut.innerText = toHex(digestBuf);
+
+    const key = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(secretText),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign', 'verify']
+    );
+
+    const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(rawText));
+    hmacOut.innerText = toHex(sigBuf);
+
+    const headerB64 = toBase64Url(enc.encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
+    const payloadB64 = toBase64Url(enc.encode(rawText));
+    const signingInput = `${headerB64}.${payloadB64}`;
+    const jwtSigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(signingInput));
+    const valid = await crypto.subtle.verify('HMAC', key, jwtSigBuf, enc.encode(signingInput));
+
+    jwtOut.innerText = `${signingInput}.${toBase64Url(jwtSigBuf)}`;
+    if (badgeEl) {
+      badgeEl.className = valid ? 'api-status-ok' : 'api-status-err';
+      badgeEl.innerText = valid ? 'HS256 Signature Verified' : 'Signature Mismatch';
+    }
+  }
+
+  payloadEl.addEventListener('input', computeCrypto);
+  secretEl.addEventListener('input', computeCrypto);
+  if (signBtn) {
+    signBtn.addEventListener('click', async () => {
+      await computeCrypto();
+      if (typeof showToast === 'function') showToast('SHA-256 & HS256 JWT signed via Web Crypto API');
+    });
+  }
+
+  computeCrypto();
+});
