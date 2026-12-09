@@ -65,6 +65,7 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <div id="scrollProgressBar" class="scroll-progress-bar"></div>
     <a href="#hero" class="skip-to-content">Skip to main content</a>
     <!-- Navigation -->
@@ -204,6 +205,89 @@
                 </div>
             </div>
         </div>
+
+
+    <!-- Zero-Dependency Web Crypto & JWT Security Lab -->
+    <section id="crypto-lab" class="showroom-section">
+        <div class="section-header">
+            <span class="sub-badge">Applied Cryptography • Web Crypto API</span>
+            <h2>Crypto &amp; JWT <span class="highlight">Lab</span></h2>
+            <p>Compute hardware-accelerated SHA-256 digests, sign HMAC-SHA256 webhook payloads, and verify JWT signatures natively via <code>crypto.subtle</code>.</p>
+        </div>
+
+        <div class="crypto-card">
+            <div class="crypto-grid">
+                <div class="crypto-pane">
+                    <div class="crypto-pane-header">
+                        <label for="cryptoPayloadInput">Payload / Webhook Body</label>
+                        <button id="signPayloadBtn" class="btn-primary" type="button">🔐 Sign &amp; Hash</button>
+                    </div>
+                    <textarea id="cryptoPayloadInput" class="api-code-box" rows="5" spellcheck="false">{"sub":"manav-dev","role":"architect","aud":"dev-showroom"}</textarea>
+
+                    <label for="cryptoSecretInput" class="crypto-secret-label">HMAC-SHA256 Signing Secret</label>
+                    <input id="cryptoSecretInput" type="text" class="crypto-secret-input" value="showroom-edge-secret-2026" autocomplete="off">
+                </div>
+
+                <div class="crypto-pane">
+                    <div class="crypto-pane-header">
+                        <span>Cryptographic Telemetry</span>
+                        <span id="cryptoVerifyBadge" class="api-status-ok">HMAC-SHA256 Verified</span>
+                    </div>
+                    <div class="crypto-output-group">
+                        <span class="vital-label">SHA-256 Digest (Hex)</span>
+                        <code id="sha256Output" class="crypto-hash-box">Computing...</code>
+
+                        <span class="vital-label">HMAC-SHA256 Signature (Hex)</span>
+                        <code id="hmacOutput" class="crypto-hash-box">Computing...</code>
+
+                        <span class="vital-label">Signed Compact JWT (HS256)</span>
+                        <code id="jwtOutput" class="crypto-hash-box">Computing...</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Real-Time Web Audio DSP & Oscilloscope Lab -->
+    <section id="dsp-synth" class="showroom-section">
+        <div class="section-header">
+            <span class="sub-badge">Signal Processing • Web Audio API</span>
+            <h2>DSP Wave <span class="highlight">Oscilloscope</span></h2>
+            <p>Synthesize real-time harmonic waveforms via <code>OscillatorNode</code> and inspect time-domain &amp; FFT spectrum telemetry.</p>
+        </div>
+
+        <div class="dsp-card">
+            <div class="dsp-toolbar">
+                <div class="dsp-controls">
+                    <select id="dspWaveSelect" class="quant-select" aria-label="Select Oscillator Waveform">
+                        <option value="sine">Sine Wave (Pure Harmonic)</option>
+                        <option value="triangle">Triangle Wave (Odd Harmonics)</option>
+                        <option value="sawtooth">Sawtooth Wave (Full Spectrum)</option>
+                        <option value="square">Square Wave (1/n Odd Series)</option>
+                    </select>
+                    <label class="dsp-freq-wrap" for="dspFreqSlider">
+                        <span>Freq: <strong id="dspFreqVal">440 Hz</strong></span>
+                        <input id="dspFreqSlider" type="range" min="110" max="880" step="1" value="440">
+                    </label>
+                </div>
+                <button id="toggleToneBtn" class="btn-primary" type="button" aria-pressed="false">▶ Start Tone</button>
+            </div>
+
+            <div class="dsp-canvas-wrap">
+                <canvas id="dspScopeCanvas" width="860" height="210"></canvas>
+            </div>
+
+            <div class="dsp-telemetry-bar">
+                <span>Sample Rate: <strong id="dspSampleRate">48,000 Hz</strong> | FFT Size: <strong>1024 bins</strong></span>
+                <div class="dsp-note-keys" role="group" aria-label="Quick Harmonic Frequencies">
+                    <button type="button" class="btn-secondary dsp-note-btn" data-freq="261.63">C4 (262Hz)</button>
+                    <button type="button" class="btn-secondary dsp-note-btn" data-freq="329.63">E4 (330Hz)</button>
+                    <button type="button" class="btn-secondary dsp-note-btn" data-freq="392.00">G4 (392Hz)</button>
+                    <button type="button" class="btn-secondary dsp-note-btn" data-freq="523.25">C5 (523Hz)</button>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- Certificates Showroom Section -->
     <section id="certificates" class="showroom-section">
