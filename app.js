@@ -2151,3 +2151,165 @@ document.addEventListener('DOMContentLoaded', () => {
 
   computeCrypto();
 });
+
+// ==========================================
+// WEB AUDIO API DSP SYNTHESIZER & SCOPE
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('dspScopeCanvas');
+  const waveSelect = document.getElementById('dspWaveSelect');
+  const freqSlider = document.getElementById('dspFreqSlider');
+  const freqVal = document.getElementById('dspFreqVal');
+  const toggleBtn = document.getElementById('toggleToneBtn');
+  const sampleRateEl = document.getElementById('dspSampleRate');
+  const noteBtns = document.querySelectorAll('.dsp-note-btn');
+
+  if (!canvas || !waveSelect || !freqSlider || !toggleBtn) return;
+  const ctx = canvas.getContext('2d');
+
+  let audioCtx = null;
+  let osc = null;
+  let gainNode = null;
+  let analyser = null;
+  let isPlaying = false;
+  let rafId = null;
+
+  function drawIdleWave() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const freq = parseFloat(freqSlider.value) || 440;
+    const type = waveSelect.value;
+    const cycles = (freq / 440) * 4;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2);
+    ctx.lineTo(w, h / 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#06b6d4';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let x = 0; x < w; x++) {
+      const t = (x / w) * cycles * Math.PI * 2;
+      let sample = Math.sin(t);
+      if (type === 'square') sample = sample >= 0 ? 0.85 : -0.85;
+      else if (type === 'sawtooth') sample = ((t % (Math.PI * 2)) / Math.PI) - 1;
+      else if (type === 'triangle') sample = (2 / Math.PI) * Math.asin(Math.sin(t));
+      const y = h / 2 - sample * (h * 0.36);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  function renderLiveScope() {
+    if (!isPlaying || !analyser) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const bufferLen = analyser.frequencyBinCount;
+    const timeData = new Uint8Array(bufferLen);
+    const freqData = new Uint8Array(bufferLen);
+
+    analyser.getByteTimeDomainData(timeData);
+    analyser.getByteFrequencyData(freqData);
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle FFT spectrum backdrop
+    const barCount = 48;
+    const barW = w / barCount;
+    for (let i = 0; i < barCount; i++) {
+      const mag = freqData[i * 2] / 255;
+      const barH = mag * (h * 0.75);
+      ctx.fillStyle = 'rgba(6, 182, 212, 0.14)';
+      ctx.fillRect(i * barW, h - barH, barW - 2, barH);
+    }
+
+    // Live time-domain oscilloscope trace
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    const sliceW = w / bufferLen;
+    for (let i = 0; i < bufferLen; i++) {
+      const v = timeData[i] / 128.0;
+      const y = (v * h) / 2;
+      if (i === 0) ctx.moveTo(0, y);
+      else ctx.lineTo(i * sliceW, y);
+    }
+    ctx.stroke();
+
+    rafId = requestAnimationFrame(renderLiveScope);
+  }
+
+  function stopTone() {
+    isPlaying = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    if (osc) {
+      try { osc.stop(); osc.disconnect(); } catch (_) {}
+      osc = null;
+    }
+    toggleBtn.innerText = '▶ Start Tone';
+    toggleBtn.setAttribute('aria-pressed', 'false');
+    drawIdleWave();
+  }
+
+  function startTone() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    if (sampleRateEl) sampleRateEl.innerText = `${audioCtx.sampleRate.toLocaleString()} Hz`;
+
+    osc = audioCtx.createOscillator();
+    gainNode = audioCtx.createGain();
+    analyser = audioCtx.createAnalyser();
+
+    analyser.fftSize = 1024;
+    osc.type = waveSelect.value;
+    osc.frequency.setValueAtTime(parseFloat(freqSlider.value), audioCtx.currentTime);
+    gainNode.gain.setValueAtTime(0.14, audioCtx.currentTime);
+
+    osc.connect(gainNode);
+    gainNode.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    osc.start();
+
+    isPlaying = true;
+    toggleBtn.innerText = '⏹ Stop Tone';
+    toggleBtn.setAttribute('aria-pressed', 'true');
+    renderLiveScope();
+  }
+
+  toggleBtn.addEventListener('click', () => (isPlaying ? stopTone() : startTone()));
+
+  waveSelect.addEventListener('change', () => {
+    if (osc && isPlaying) osc.type = waveSelect.value;
+    else drawIdleWave();
+  });
+
+  freqSlider.addEventListener('input', () => {
+    const f = Math.round(parseFloat(freqSlider.value));
+    if (freqVal) freqVal.innerText = `${f} Hz`;
+    if (osc && audioCtx && isPlaying) {
+      osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+    } else {
+      drawIdleWave();
+    }
+  });
+
+  noteBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = parseFloat(btn.dataset.freq);
+      freqSlider.value = Math.round(f);
+      if (freqVal) freqVal.innerText = `${Math.round(f)} Hz`;
+      if (!isPlaying) startTone();
+      else if (osc && audioCtx) osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+    });
+  });
+
+  drawIdleWave();
+});
