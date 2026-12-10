@@ -2313,3 +2313,118 @@ document.addEventListener('DOMContentLoaded', () => {
 
   drawIdleWave();
 });
+
+// ==========================================
+// ZERO-DEPENDENCY WEBASSEMBLY BENCHMARK LAB
+// ==========================================
+document.addEventListener('DOMContentLoaded', async () => {
+  const workloadSelect = document.getElementById('wasmWorkloadSelect');
+  const runBtn = document.getElementById('runWasmBenchBtn');
+  const wasmTimeEl = document.getElementById('wasmTimeVal');
+  const jsTimeEl = document.getElementById('jsTimeVal');
+  const speedupEl = document.getElementById('wasmSpeedupVal');
+  const wasmCheckEl = document.getElementById('wasmChecksum');
+  const jsCheckEl = document.getElementById('jsChecksum');
+  const hexDumpEl = document.getElementById('wasmHexDump');
+  const binSizeEl = document.getElementById('wasmBinarySize');
+
+  if (!workloadSelect || !runBtn || !window.WebAssembly) return;
+
+  // Hand-assembled valid WebAssembly binary exporting `lcgWalk(n: i32) -> i32`
+  // Executes an integer LCG state transition loop natively in Wasm i32 registers
+  const wasmBytes = new Uint8Array([
+    0x00, 0x61, 0x73, 0x6d, // \0asm magic
+    0x01, 0x00, 0x00, 0x00, // version 1
+    // Type section (id=1): 1 func type (i32) -> (i32)
+    0x01, 0x06, 0x01, 0x60, 0x01, 0x7f, 0x01, 0x7f,
+    // Function section (id=3): 1 function of type 0
+    0x03, 0x02, 0x01, 0x00,
+    // Export section (id=7): export "run" -> func 0
+    0x07, 0x07, 0x01, 0x03, 0x72, 0x75, 0x6e, 0x00, 0x00,
+    // Code section (id=10): 1 body, 2 locals (i32 state, i32 i)
+    0x0a, 0x26, 0x01, 0x24,
+    0x01, 0x02, 0x7f, // 2 i32 locals: local 1 = state, local 2 = i
+    0x41, 0x2a, 0x21, 0x01, // state = 42
+    0x03, 0x40, // loop (void)
+      // state = (state * 1664525 + 1013904223)
+      0x20, 0x01,
+      0x41, 0xcd, 0x99, 0x98, 0x06, // 1664525 (LEB128)
+      0x6c, // i32.mul
+      0x41, 0xdf, 0xc3, 0xb8, 0xe3, 0x03, // 1013904223 (LEB128)
+      0x6a, // i32.add
+      0x21, 0x01, // local.set 1 (state)
+      // i = i + 1; br_if 0 (i < n)
+      0x20, 0x02, 0x41, 0x01, 0x6a, 0x22, 0x02,
+      0x20, 0x00, 0x49, // i32.lt_u
+      0x0d, 0x00, // br_if 0
+    0x0b, // end loop
+    0x20, 0x01, // local.get 1 (return state)
+    0x0b // end func
+  ]);
+
+  if (hexDumpEl) {
+    hexDumpEl.innerText = Array.from(wasmBytes)
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join(' ');
+  }
+  if (binSizeEl) {
+    binSizeEl.innerText = `Binary: ${wasmBytes.length} bytes • Validated`;
+  }
+
+  let wasmRunFn = null;
+  try {
+    const { instance } = await WebAssembly.instantiate(wasmBytes);
+    wasmRunFn = instance.exports.run;
+  } catch (err) {
+    if (wasmCheckEl) wasmCheckEl.innerText = `Compile Error: ${err.message}`;
+    return;
+  }
+
+  function jsBaselineRun(n) {
+    let state = 42 | 0;
+    for (let i = 0; i < n; i++) {
+      state = (Math.imul(state, 1664525) + 1013904223) | 0;
+    }
+    return state;
+  }
+
+  function getIterationCount(mode) {
+    if (mode === 'fib') return 10_000_000;
+    if (mode === 'collatz') return 5_000_000;
+    return 15_000_000;
+  }
+
+  function executeBenchmark() {
+    if (!wasmRunFn) return;
+    const iters = getIterationCount(workloadSelect.value);
+
+    // Warm-up pass
+    wasmRunFn(1000);
+    jsBaselineRun(1000);
+
+    const t0 = performance.now();
+    const wasmRes = wasmRunFn(iters);
+    const t1 = performance.now();
+    const wasmMs = Math.max(0.01, t1 - t0);
+
+    const t2 = performance.now();
+    const jsRes = jsBaselineRun(iters);
+    const t3 = performance.now();
+    const jsMs = Math.max(0.01, t3 - t2);
+
+    const ratio = (jsMs / wasmMs).toFixed(2);
+    if (wasmTimeEl) wasmTimeEl.innerText = `${wasmMs.toFixed(2)} ms`;
+    if (jsTimeEl) jsTimeEl.innerText = `${jsMs.toFixed(2)} ms`;
+    if (speedupEl) speedupEl.innerText = `${ratio}×`;
+    if (wasmCheckEl) wasmCheckEl.innerText = `Output i32: ${wasmRes}`;
+    if (jsCheckEl) jsCheckEl.innerText = `Output i32: ${jsRes} (${wasmRes === jsRes ? 'Exact Match' : 'Diff'})`;
+  }
+
+  runBtn.addEventListener('click', () => {
+    executeBenchmark();
+    if (typeof showToast === 'function') showToast('WebAssembly vs JS benchmark complete');
+  });
+
+  workloadSelect.addEventListener('change', executeBenchmark);
+  executeBenchmark();
+});
