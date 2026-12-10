@@ -289,6 +289,54 @@
         </div>
     </section>
 
+    <!-- Zero-Dependency WebAssembly Compute Benchmark Lab -->
+    <section id="wasm-lab" class="showroom-section">
+        <div class="section-header">
+            <span class="sub-badge">Systems Engineering • WebAssembly Binary Runtime</span>
+            <h2>Wasm vs JS <span class="highlight">Benchmark</span></h2>
+            <p>Instantiate a hand-encoded WebAssembly binary module via <code>WebAssembly.instantiate()</code> and benchmark native bytecode execution against pure ES6 JavaScript.</p>
+        </div>
+
+        <div class="wasm-card">
+            <div class="wasm-toolbar">
+                <div class="wasm-controls">
+                    <select id="wasmWorkloadSelect" class="quant-select" aria-label="Select Compute Workload">
+                        <option value="fib">Iterative Fibonacci (10,000,000 iterations)</option>
+                        <option value="collatz">Collatz Orbit Reduction (500,000 integers)</option>
+                        <option value="lcg">PRNG Monte Carlo Walk (15,000,000 steps)</option>
+                    </select>
+                </div>
+                <button id="runWasmBenchBtn" class="btn-primary" type="button">⚡ Race Wasm vs JS</button>
+            </div>
+
+            <div class="wasm-metrics-grid">
+                <div class="vital-metric-box">
+                    <span class="vital-label">WebAssembly (Compiled Bytecode)</span>
+                    <strong id="wasmTimeVal" class="vital-value">-- ms</strong>
+                    <span id="wasmChecksum" class="vital-tag">Status: Ready</span>
+                </div>
+                <div class="vital-metric-box">
+                    <span class="vital-label">JavaScript (V8 JIT Baseline)</span>
+                    <strong id="jsTimeVal" class="vital-value">-- ms</strong>
+                    <span id="jsChecksum" class="vital-tag">Status: Ready</span>
+                </div>
+                <div class="vital-metric-box">
+                    <span class="vital-label">Relative Throughput Delta</span>
+                    <strong id="wasmSpeedupVal" class="vital-value">--×</strong>
+                    <span id="wasmBinarySize" class="vital-tag">Module: 68 bytes valid .wasm</span>
+                </div>
+            </div>
+
+            <div class="wasm-hex-wrap">
+                <div class="api-pane-header">
+                    <span>Compiled Wasm Binary Header &amp; Instructions (Hex)</span>
+                    <span class="api-status-ok">magic: 00 61 73 6d • v1</span>
+                </div>
+                <code id="wasmHexDump" class="crypto-hash-box">00 61 73 6d 01 00 00 00 ...</code>
+            </div>
+        </div>
+    </section>
+
     <!-- Certificates Showroom Section -->
     <section id="certificates" class="showroom-section">
         <div class="section-header">
